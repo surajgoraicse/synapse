@@ -11,3 +11,6 @@ docker-down:
 docker-rm:
 	@echo "Removing docker..."
 	docker compose -f infra/docker-compose.infra.yaml down -v
+
+# reranking:
+# 	cd services/reranking && uvicorn src.reranking.main:app --reload --port 8002 --host [IP_ADDRESS]
