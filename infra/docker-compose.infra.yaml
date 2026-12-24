@@ -1,0 +1,36 @@
+services: 
+
+  # postgres setup
+  postgres:
+    container_name: postgres
+    image: paradedb/paradedb:pg19
+    restart: no
+    shm_size: 1g
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: snapse
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_volume:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d snapse"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - snapse
+
+
+# volumes
+volumes:
+  pg_volume:
+    
+      
+    
+# networks
+networks:
+  snapse:
+    name: snapse-network
+    driver: bridge
