@@ -15,9 +15,6 @@ $$ LANGUAGE plpgsql;
 -- =====================================================
 -- Enums
 -- =====================================================
--- User roles enum
-CREATE TYPE user_role AS ENUM('admin', 'editor', 'viewer');
-
 -- Document status enum
 CREATE TYPE document_status AS ENUM('active', 'deleted');
 
@@ -97,7 +94,7 @@ EXECUTE FUNCTION update_updated_at_column ();
 
 CREATE UNIQUE INDEX documents_active_path_uq ON documents (repository_id, path)
 WHERE
-    status = 'active';
+    status='active';
 
 CREATE INDEX documents_repository_idx ON documents (repository_id);
 
@@ -191,7 +188,7 @@ EXECUTE FUNCTION update_updated_at_column ();
 
 CREATE INDEX indexing_jobs_pending_idx ON indexing_jobs (available_at, created_at)
 WHERE
-    status = 'pending';
+    status='pending';
 
 CREATE TABLE indexing_runs (
     id UUID PRIMARY KEY DEFAULT uuidv7(),
