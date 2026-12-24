@@ -8,6 +8,8 @@ MIGRATE_CMD                  := docker run --rm -v  $(shell pwd)/internals/db/mi
 DB_DSN                       := postgres://$(DB_USER):$(DB_PASSWORD)@$(DOCKER_POSTGRES_SERVICE_NAME):$(DB_PORT)/$(DB_NAME)?sslmode=$(SSL_MODE)
 MAIN                         := cmd/server/main.go
 DOCKER_COMPOSE_INFRA_PATH    := ../../infra/docker-compose.infra.yaml
+SQLC_FILE                    := internals/db/sqlc.yaml
+SQLC                         := $(shell command -v sqlc 2>/dev/null)
 
 run:
 	@echo "Starting the server ..."
@@ -42,3 +44,12 @@ reset-db:
 
 # backward compatible alias
 db-reset: reset-db
+
+sqlc:
+	@echo "Generating sqlc queries..."
+	@if [ -n "$(SQLC)" ]; then \
+	  $(SQLC) generate -f ${SQLC_FILE}; \
+	else \
+	  go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.31.1 generate -f ${SQLC_FILE}; \
+	fi
+	@echo "SQLC queries generated!"
