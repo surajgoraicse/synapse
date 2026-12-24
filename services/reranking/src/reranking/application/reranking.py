@@ -7,18 +7,24 @@ from reranking.infrastructure.inference.engine import (
 
 @dataclass(frozen=True)
 class Candidate:
+    """Input document candidate to be scored against a query."""
+
     chunk_id: str
     text: str
 
 
 @dataclass(frozen=True)
 class RankedCandidate:
+    """Scored candidate with its 1-based rank prior to reranking."""
+
     chunk_id: str
     score: float
     original_rank: int
 
 
 class RerankingService:
+    """Application service coordinating candidate scoring and top-k selection."""
+
     def __init__(self, engine: ONNXReranker):
         self.engine = engine
 
@@ -28,6 +34,7 @@ class RerankingService:
         candidates: list[Candidate],
         top_k: int,
     ) -> list[RankedCandidate]:
+        """Score all candidates, sort descending by relevance, and return top_k."""
 
         if not candidates:
             return []

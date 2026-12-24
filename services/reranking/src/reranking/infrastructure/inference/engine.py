@@ -7,6 +7,8 @@ from transformers import AutoTokenizer
 
 
 class ONNXReranker:
+    """CPU cross-encoder reranker backed by an exported ONNX Runtime session."""
+
     def __init__(
         self,
         model_path: Path,
@@ -19,6 +21,7 @@ class ONNXReranker:
         self.model_path = model_path
         self.max_sequence_length = max_sequence_length
 
+        # Gate concurrent session.run calls to avoid CPU thread contention.
         self._inference_semaphore = BoundedSemaphore(
             max_concurrent_inferences
         )
@@ -28,7 +31,7 @@ class ONNXReranker:
         if not model_file_path.exists():
             raise FileNotFoundError(model_file_path)
 
-        # Load tokenizer once.
+        # Load tokenizer once from disk to avoid network calls at runtime.
         self.tokenizer = AutoTokenizer.from_pretrained(
             str(model_path),
             local_files_only=True,
@@ -70,6 +73,7 @@ class ONNXReranker:
         query: str,
         documents: list[str],
     ) -> list[float]:
+        """Compute raw relevance logits for each (query, document) pair."""
 
         if not documents:
             return []
@@ -86,7 +90,7 @@ class ONNXReranker:
             return_tensors="np",
         )
 
-        # Only feed inputs expected by the ONNX graph.
+        # Only feed inputs expected by the ONNX graph and match its integer dtypes.
         feed = {}
 
         for name, metadata in self.input_metadata.items():

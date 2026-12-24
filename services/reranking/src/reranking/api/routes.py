@@ -14,11 +14,13 @@ router = APIRouter()
 
 @router.get("/health/live")
 def liveness():
+    """Lightweight liveness probe confirming the API process is up."""
     return {"status": "alive"}
 
 
 @router.get("/health/ready")
 def readiness(request: Request):
+    """Readiness probe verifying the ONNX reranking service is initialized."""
     if not getattr(request.app.state, "reranking_service", None):
         raise HTTPException(
             status_code=503,
@@ -36,6 +38,7 @@ def rerank(
     payload: RerankRequest,
     request: Request,
 ):
+    """Rerank candidates for a query; sync handler runs in FastAPI's threadpool."""
     service = request.app.state.reranking_service
 
     candidates = [

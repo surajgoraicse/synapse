@@ -6,6 +6,7 @@ from reranking.core.lifespan import lifespan
 
 settings = get_settings()
 
+# Lifespan eagerly loads the ONNX reranker on startup and clears it on shutdown.
 app = FastAPI(
     title="Reranking Service",
     version="1.0.0",

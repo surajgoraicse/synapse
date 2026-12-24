@@ -13,8 +13,10 @@ from reranking.infrastructure.inference.engine import (
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    """Initialize the ONNX reranker on startup and release it on shutdown."""
     settings = get_settings()
 
+    # Load model & tokenizer once at startup so /health/ready reflects readiness.
     engine = ONNXReranker(
         model_path=settings.model_path,
         model_file=settings.model_file,
@@ -28,4 +30,5 @@ async def lifespan(app: FastAPI):
 
     yield
 
+    # Allow GC of the ONNX session and tokenizer during graceful shutdown.
     app.state.reranking_service = None
