@@ -7,3 +7,7 @@ docker-up:
 docker-down:
 	@echo "Stopping docker..."
 	docker compose -f infra/docker-compose.infra.yaml down
+
+docker-rm:
+	@echo "Removing docker..."
+	docker compose -f infra/docker-compose.infra.yaml down -v
