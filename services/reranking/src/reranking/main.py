@@ -3,6 +3,9 @@ from fastapi import FastAPI
 from reranking.api.routes import router
 from reranking.core.config import get_settings
 from reranking.core.lifespan import lifespan
+from dotenv import load_dotenv
+
+_ = load_dotenv(dotenv_path=".env")
 
 settings = get_settings()
 
