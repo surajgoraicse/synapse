@@ -8,6 +8,7 @@ from embedding.application.model_lifecycle import (
     ModelLifecycleManager,
     ModelState,
 )
+from embedding.core.exceptions import ModelLoadError
 from tests.fakes.fake_engine import FakeEmbeddingEngine
 
 
@@ -128,8 +129,8 @@ async def test_failed_model_load_sets_failed_state(fake_engine):
 
     try:
         with pytest.raises(
-            RuntimeError,
-            match="Fake model loading failed",
+            ModelLoadError,
+            match="Failed to load embedding model",
         ):
             await lifecycle.embed(
                 texts=["Hello"],

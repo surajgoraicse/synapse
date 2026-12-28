@@ -5,6 +5,7 @@ from enum import Enum
 
 import numpy as np
 
+from embedding.core.exceptions import ModelLoadError, ModelUnavailableError
 from embedding.infrastructure.inference.engine import EmbeddingEngine
 from embedding.infrastructure.inference.schemas import EmbeddingResult
 
@@ -77,7 +78,9 @@ class ModelLifecycleManager:
         input_type: str,
     ) -> EmbeddingResult:
         if self._closing:
-            raise RuntimeError("Model lifecycle manager is shutting down")
+            raise ModelUnavailableError(
+                "Model lifecycle manager is shutting down"
+            )
 
         async with self._lock:
             if self.state != ModelState.READY:
@@ -118,9 +121,9 @@ class ModelLifecycleManager:
             await asyncio.to_thread(self.engine.load)
             self.state = ModelState.READY
             self.last_used_at = time.monotonic()
-        except Exception:
+        except Exception as exc:
             self.state = ModelState.FAILED
-            raise
+            raise ModelLoadError("Failed to load embedding model") from exc
 
     async def _idle_monitor(self) -> None:
         while True:
