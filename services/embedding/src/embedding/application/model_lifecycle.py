@@ -1,4 +1,3 @@
-
 import asyncio
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -23,15 +22,19 @@ class ModelLifecycleManager:
         engine: EmbeddingEngine,
         idle_timeout: float = 300,
         inference_workers: int = 1,
+        idle_check_interval: float = 5,
     ) -> None:
         self.engine = engine
         self.idle_timeout = idle_timeout
+        self.idle_check_interval = idle_check_interval
+        self._closing = False
 
         self.state = ModelState.UNLOADED
         self.last_used_at: float | None = None
         self.active_inferences = 0
 
         self._lock = asyncio.Lock()
+        self._idle_condition = asyncio.Condition(self._lock)
         self._executor = ThreadPoolExecutor(
             max_workers=inference_workers,
             thread_name_prefix="embedding-inference",
@@ -43,6 +46,9 @@ class ModelLifecycleManager:
         self._idle_task = asyncio.create_task(self._idle_monitor())
 
     async def close(self) -> None:
+        async with self._lock:
+            self._closing = True
+
         if self._idle_task is not None:
             self._idle_task.cancel()
 
@@ -51,23 +57,28 @@ class ModelLifecycleManager:
             except asyncio.CancelledError:
                 pass
 
-        async with self._lock:
+        async with self._idle_condition:
+            _ = await self._idle_condition.wait_for(lambda: self.active_inferences == 0)
+
             if self.state == ModelState.READY:
                 self.state = ModelState.UNLOADING
                 await asyncio.to_thread(self.engine.unload)
                 self.state = ModelState.UNLOADED
 
-        await asyncio.to_thread(
-            self._executor.shutdown,
-            wait=True,
-            cancel_futures=True,
-        )
+                await asyncio.to_thread(
+                    self._executor.shutdown,
+                    wait=True,
+                    cancel_futures=True,
+                )
 
     async def embed(
         self,
         texts: list[str],
         input_type: str,
     ) -> np.ndarray:
+        if self._closing:
+            raise RuntimeError("Model lifecycle manager is shutting down")
+            
         async with self._lock:
             if self.state != ModelState.READY:
                 await self._load_model()
@@ -77,17 +88,28 @@ class ModelLifecycleManager:
 
         loop = asyncio.get_running_loop()
 
+        inference_future = loop.run_in_executor(
+            self._executor,
+            self.engine.embed,
+            texts,
+            input_type,
+        )
+
         try:
-            return await loop.run_in_executor(
-                self._executor,
-                self.engine.embed,
-                texts,
-                input_type,
-            )
+            return await asyncio.shield(inference_future)
         finally:
-            async with self._lock:
+            # The worker thread may continue after the caller is cancelled.
+            # Wait for the actual inference operation before releasing its
+            # active-inference count.
+            try:
+                await inference_future
+            except Exception:
+                pass
+
+            async with self._idle_condition:
                 self.active_inferences -= 1
                 self.last_used_at = time.monotonic()
+                self._idle_condition.notify_all()
 
     async def _load_model(self) -> None:
         self.state = ModelState.LOADING
@@ -102,7 +124,7 @@ class ModelLifecycleManager:
 
     async def _idle_monitor(self) -> None:
         while True:
-            await asyncio.sleep(5)
+            await asyncio.sleep(self.idle_check_interval)
 
             async with self._lock:
                 if self.state != ModelState.READY:
