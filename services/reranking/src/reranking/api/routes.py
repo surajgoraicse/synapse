@@ -55,7 +55,7 @@ def rerank(
         top_k=payload.top_k,
     )
 
-    settings = get_settings()
+    # settings = get_settings()
 
     return RerankResponse(
         model="gte-reranker-modernbert-base",

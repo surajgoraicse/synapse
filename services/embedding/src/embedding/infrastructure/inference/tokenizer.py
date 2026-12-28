@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 import numpy as np
@@ -62,10 +61,12 @@ class TokenizerManager:
             [encoding.attention_mask for encoding in encodings],
             dtype=np.int64,
         )
+        token_counts = attention_mask.sum(axis=1)
 
         return {
             "input_ids": input_ids,
             "attention_mask": attention_mask,
+            "token_counts": token_counts,
         }
 
     def _format_texts(
@@ -76,7 +77,4 @@ class TokenizerManager:
         if input_type == "document":
             return texts
 
-        return [
-            f"Instruct: {self.query_instruction}\nQuery: {text}"
-            for text in texts
-        ]
+        return [f"Instruct: {self.query_instruction}\nQuery: {text}" for text in texts]

@@ -6,7 +6,7 @@ from enum import Enum
 import numpy as np
 
 from embedding.infrastructure.inference.engine import EmbeddingEngine
-
+from embedding.infrastructure.inference.schemas import EmbeddingResult
 
 class ModelState(str, Enum):
     UNLOADED = "unloaded"
@@ -75,10 +75,10 @@ class ModelLifecycleManager:
         self,
         texts: list[str],
         input_type: str,
-    ) -> np.ndarray:
+    ) -> EmbeddingResult:
         if self._closing:
             raise RuntimeError("Model lifecycle manager is shutting down")
-            
+
         async with self._lock:
             if self.state != ModelState.READY:
                 await self._load_model()

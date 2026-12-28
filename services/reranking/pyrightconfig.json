@@ -1,11 +1,11 @@
 {
     "include": [
-        "services/reranking"
+        "src"
     ],
     "extraPaths": [
-        "services/reranking/src"
+        "src"
     ],
-    "venvPath": "services/reranking",
+    "venvPath": ".",
     "venv": ".venv",
     "pythonVersion": "3.14"
 }

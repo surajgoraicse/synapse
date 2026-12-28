@@ -1,0 +1,24 @@
+{
+    "folders": [
+        {
+            "name": "snapse (root)",
+            "path": "."
+        },
+        {
+            "name": "backend (go)",
+            "path": "services/backend"
+        },
+        {
+            "name": "embedding (python)",
+            "path": "services/embedding"
+        },
+        {
+            "name": "reranking (python)",
+            "path": "services/reranking"
+        }
+    ],
+    "settings": {
+        "makefile.configureOnOpen": false,
+        "antigravity.enableInlineDiff": true
+    }
+}

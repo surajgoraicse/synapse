@@ -1,4 +1,3 @@
-
 from pathlib import Path
 
 import numpy as np
@@ -6,6 +5,7 @@ import onnxruntime as ort
 
 from embedding.core.constants import EMBEDDING_DIMENSIONS
 from embedding.infrastructure.inference.tokenizer import TokenizerManager
+from embedding.infrastructure.inference.schemas import EmbeddingResult
 
 
 class EmbeddingEngine:
@@ -43,7 +43,7 @@ class EmbeddingEngine:
         self,
         texts: list[str],
         input_type: str,
-    ) -> np.ndarray:
+    ) -> EmbeddingResult:
         if self._session is None:
             raise RuntimeError("Embedding model has not been loaded")
 
@@ -72,4 +72,7 @@ class EmbeddingEngine:
         norms = np.linalg.norm(embeddings, axis=1, keepdims=True)
         embeddings = embeddings / np.maximum(norms, 1e-12)
 
-        return embeddings
+        return EmbeddingResult(
+            embeddings=embeddings,
+            token_counts=tokenized["token_counts"].tolist(),
+        )
