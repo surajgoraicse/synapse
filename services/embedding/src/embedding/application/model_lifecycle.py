@@ -9,6 +9,7 @@ from embedding.core.exceptions import ModelLoadError, ModelUnavailableError
 from embedding.infrastructure.inference.engine import EmbeddingEngine
 from embedding.infrastructure.inference.schemas import EmbeddingResult
 
+
 class ModelState(str, Enum):
     UNLOADED = "unloaded"
     LOADING = "loading"
@@ -30,7 +31,7 @@ class ModelLifecycleManager:
         self.idle_check_interval = idle_check_interval
         self._closing = False
 
-        self.state = ModelState.UNLOADED
+        self.state: ModelState = ModelState.UNLOADED
         self.last_used_at: float | None = None
         self.active_inferences = 0
 
@@ -78,9 +79,7 @@ class ModelLifecycleManager:
         input_type: str,
     ) -> EmbeddingResult:
         if self._closing:
-            raise ModelUnavailableError(
-                "Model lifecycle manager is shutting down"
-            )
+            raise ModelUnavailableError("Model lifecycle manager is shutting down")
 
         async with self._lock:
             if self.state != ModelState.READY:

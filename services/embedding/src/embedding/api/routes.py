@@ -1,5 +1,3 @@
-from fastapi import APIRouter, HTTPException, Request
-
 from embedding.api.schemas import (
     EmbeddingItem,
     EmbeddingRequest,
@@ -10,6 +8,7 @@ from embedding.core.exceptions import (
     ModelLoadError,
     ModelUnavailableError,
 )
+from fastapi import APIRouter, HTTPException, Request
 
 router = APIRouter()
 

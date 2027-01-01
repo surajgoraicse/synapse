@@ -1,7 +1,7 @@
 from pathlib import Path
 
 import numpy as np
-from tokenizers import Padding, Tokenizer, Truncation
+from tokenizers import CompiledTokenizer, Padding, Tokenizer, Truncation
 
 
 class TokenizerManager:
@@ -15,7 +15,7 @@ class TokenizerManager:
         self.query_instruction = query_instruction
         self.max_sequence_length = max_sequence_length
 
-        self._tokenizer = None
+        self._tokenizer: CompiledTokenizer | None = None
 
     def load(self) -> None:
         tokenizer = Tokenizer.from_file(str(self.tokenizer_path))
